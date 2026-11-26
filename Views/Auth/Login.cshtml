@@ -78,6 +78,12 @@
             color: #6B5036;
             text-decoration: underline;
         }
+
+    .aviso-token {
+        background-color: #E6D8C8;
+        border: 1px solid #B08E6B;
+        color: #3E2F20;
+    }
 </style>
 
 <div class="container mt-5">
@@ -94,45 +100,80 @@
                         </div>
                     }
 
-                    <form asp-controller="Auth" asp-action="Login" method="post" id="formLogin">
-                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
-
-                        <!-- E-mail ou Nome de Usuário -->
-                        <div class="mb-3">
-                            <label asp-for="EmailOuUsuario" class="form-label">E-mail ou Nome de Usuário</label>
-                            <input asp-for="EmailOuUsuario" class="form-control" placeholder="seu@email.com ou joaosilva" required />
-                            <span asp-validation-for="EmailOuUsuario" class="text-danger small"></span>
+                    @if (ViewBag.ErroLogin != null)
+                    {
+                        <div class="alert alert-danger small" role="alert">
+                            @ViewBag.ErroLogin
                         </div>
+                    }
 
-                        <!-- Senha -->
-                        <div class="mb-3">
-                            <label asp-for="Senha" class="form-label">Senha</label>
-                            <div class="input-group">
-                                <input asp-for="Senha" type="password" class="form-control" id="inputSenhaLogin" placeholder="Digite sua senha" required />
-                                <button class="btn btn-toggle-custom" type="button" id="btnToggleSenha">
-                                    Mostrar
+                    @if (ViewBag.PedirCodigo == true)
+                    {
+                        <!-- ETAPA 2: PEDE O CÓDIGO/TOKEN GERADO NO CONSOLE (F12) -->
+                        <form asp-controller="Auth" asp-action="VerificarCodigo" method="post">
+                            <div class="alert aviso-token small rounded p-3 mb-3">
+                                <strong>Quase lá!</strong> Abra o Inspecionar (<strong>F12 &rarr; Console</strong>), copie o token gerado e cole abaixo para entrar:
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Token de Acesso</label>
+                                <input type="text" name="codigoDigitado" class="form-control" placeholder="Cole o token aqui..." required autofocus />
+                            </div>
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-custom">
+                                    Validar Código e Entrar
                                 </button>
                             </div>
-                            <span asp-validation-for="Senha" class="text-danger small"></span>
-                        </div>
 
-                        <!-- Lembrar-me -->
-                        <div class="mb-3 form-check">
-                            <input asp-for="LembrarMe" class="form-check-input" />
-                            <label asp-for="LembrarMe" class="form-check-label small">Manter conectado</label>
-                        </div>
+                            <div class="text-center mt-3">
+                                <small><a asp-controller="Auth" asp-action="Login" class="link-custom">Voltar para o login</a></small>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <!-- ETAPA 1: FORMULÁRIO PADRÃO DE E-MAIL E SENHA -->
+                        <form asp-controller="Auth" asp-action="Login" method="post" id="formLogin">
+                            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
-                        <!-- Botão Entrar -->
-                        <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-custom">
-                                Entrar
-                            </button>
-                        </div>
+                            <!-- E-mail ou Nome de Usuário -->
+                            <div class="mb-3">
+                                <label asp-for="EmailOuUsuario" class="form-label">E-mail ou Nome de Usuário</label>
+                                <input asp-for="EmailOuUsuario" class="form-control" placeholder="seu@email.com ou joaosilva" required />
+                                <span asp-validation-for="EmailOuUsuario" class="text-danger small"></span>
+                            </div>
 
-                        <div class="text-center mt-3">
-                            <small>Ainda não tem uma conta? <a asp-controller="Auth" asp-action="Cadastro" class="link-custom">Cadastre-se</a></small>
-                        </div>
-                    </form>
+                            <!-- Senha -->
+                            <div class="mb-3">
+                                <label asp-for="Senha" class="form-label">Senha</label>
+                                <div class="input-group">
+                                    <input asp-for="Senha" type="password" class="form-control" id="inputSenhaLogin" placeholder="Digite sua senha" required />
+                                    <button class="btn btn-toggle-custom" type="button" id="btnToggleSenha">
+                                        Mostrar
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Senha" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Lembrar-me -->
+                            <div class="mb-3 form-check">
+                                <input asp-for="LembrarMe" class="form-check-input" />
+                                <label asp-for="LembrarMe" class="form-check-label small">Manter conectado</label>
+                            </div>
+
+                            <!-- Botão Entrar -->
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-custom">
+                                    Entrar
+                                </button>
+                            </div>
+
+                            <div class="text-center mt-3">
+                                <small>Ainda não tem uma conta? <a asp-controller="Auth" asp-action="Cadastro" class="link-custom">Cadastre-se</a></small>
+                            </div>
+                        </form>
+                    }
                 </div>
             </div>
         </div>
@@ -147,11 +188,21 @@
             const inputSenha = document.getElementById("inputSenhaLogin");
             const btnToggle = document.getElementById("btnToggleSenha");
 
-            btnToggle.addEventListener("click", function() {
-                const isPassword = inputSenha.type === "password";
-                inputSenha.type = isPassword ? "text" : "password";
-                btnToggle.textContent = isPassword ? "Ocultar" : "Mostrar";
-            });
+            if (inputSenha && btnToggle) {
+                btnToggle.addEventListener("click", function() {
+                    const isPassword = inputSenha.type === "password";
+                    inputSenha.type = isPassword ? "text" : "password";
+                    btnToggle.textContent = isPassword ? "Ocultar" : "Mostrar";
+                });
+            }
         });
     </script>
+
+    @if (ViewBag.TokenConsole != null)
+    {
+        <script>
+            console.log("%c=== TOKEN DE ACESSO DECKGRAIN ===", "color: #B08E6B; font-weight: bold; font-size: 14px;");
+            console.log("@ViewBag.TokenConsole");
+        </script>
+    }
 }
