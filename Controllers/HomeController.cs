@@ -1,13 +1,33 @@
+using DeckGrain.Data;
 using DeckGrain.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 
 namespace DeckGrain.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly AppDbContext _context;
+
+        public HomeController(AppDbContext context)
         {
+            _context = context;
+        }
+
+        public async Task<IActionResult> Index(int? usuarioId)
+        {
+            if (usuarioId != null)
+            {
+                var perfil = await _context.Perfis
+                    .FirstOrDefaultAsync(p => p.UsuarioId == usuarioId);
+
+                if (perfil != null)
+                {
+                    ViewBag.NomeUsuario = perfil.Nome;
+                }
+            }
+
             return View();
         }
 

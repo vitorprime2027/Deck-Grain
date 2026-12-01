@@ -3,17 +3,22 @@
 }
 
 <style>
+    body {
+        background-color: #DAC8B3;
+        color: #3E2F20;
+    }
+
     .hero-home {
-        margin-top: 4.5rem; /* Abaixa o bloco todo na tela */
+        margin-top: 4.5rem; 
     }
 
     .logo-placeholder {
         width: 150px;
         height: 150px;
-        margin: 0 auto 1.5rem auto; /* Centraliza e dá espaço antes do Welcome */
+        margin: 0 auto 1.5rem auto; 
         background-color: #EFE6DB;
-        border: 2px solid #B08E6B; /* Mudei de dashed (tracejada) para solid (contínua) */
-        border-radius: 50%; /* Deixa redondo (mude para 12px se quiser quadrado) */
+        border: 2px solid #B08E6B;
+        border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -31,6 +36,27 @@
         font-weight: 600;
     }
 
+    .alerta-deckgrain {
+        background-color: #EFE6DB;
+        border: 2px solid #B08E6B;
+        color: #3E2F20;
+        max-width: 500px;
+        margin: 0 auto 1.5rem auto;
+    }
+
+    .btn-deckgrain {
+        background-color: #B08E6B;
+        border-color: #B08E6B;
+        color: #FFFFFF;
+        font-weight: 500;
+    }
+
+        .btn-deckgrain:hover {
+            background-color: #967656;
+            border-color: #967656;
+            color: #FFFFFF;
+        }
+
     .link-home {
         color: #8C6D4F;
         font-weight: 600;
@@ -38,11 +64,41 @@
 </style>
 
 <div class="text-center hero-home">
-    <!-- Espaço reservado para a Logo -->
     <div class="logo-placeholder">
         <img src="~/images/DECK_GRAIN_LOGO_3.png" alt="Logo DeckGrain" />
     </div>
 
-    <h1 class="display-4 titulo-welcome">Bem vindo ao Deck Grain</h1>
-    <p>Learn about <a href="https://microsoft.com" class="link-home">building Web apps with ASP.NET Core</a>.</p>
+    @if (ViewBag.NomeUsuario != null)
+    {
+        <div class="alert alerta-deckgrain shadow-sm rounded p-3">
+            <strong>✔ Tudo certo!</strong> Sua conta foi conectada com sucesso.
+        </div>
+
+        <h1 class="display-4 titulo-welcome">Bem-vindo ao Deck Grain, @ViewBag.NomeUsuario!</h1>
+        <p class="mt-3">Seu perfil já está ativo e pronto para usar.</p>
+
+        <div class="mt-4">
+            <a asp-controller="Comentarios" asp-action="Index" class="btn btn-deckgrain px-4 py-2">
+                Ir para os Comentários
+            </a>
+        </div>
+    }
+    else
+    {
+        <h1 class="display-4 titulo-welcome">Bem vindo ao Deck Grain</h1>
+        <p class="mt-3">
+            <a asp-controller="Auth" asp-action="Login" class="btn btn-deckgrain me-2">Entrar</a>
+            <a asp-controller="Auth" asp-action="Cadastro" class="btn btn-outline-secondary">Criar Conta</a>
+        </p>
+    }
+    @section Scripts {
+        @if (TempData["TokenConsole"] != null)
+        {
+            <script>
+                    console.log("=== AUTENTICAÇÃO DECKGRAIN ===");
+                    console.log("Token JWT gerado:", "@TempData["TokenConsole"]");
+            </script>
+        }
+    }
+
 </div>
